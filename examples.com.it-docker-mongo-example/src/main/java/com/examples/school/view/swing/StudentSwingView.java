@@ -1,4 +1,4 @@
-	package com.examples.school.view.swing;
+package com.examples.school.view.swing;
 
 import java.awt.EventQueue;
 
@@ -6,6 +6,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import com.examples.school.controller.SchoolController;
 import com.examples.school.model.Student;
 import com.examples.school.view.StudentView;
 
@@ -25,7 +26,7 @@ import javax.swing.DefaultListModel;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
 
-public class StudentSwingView extends JFrame implements StudentView{
+public class StudentSwingView extends JFrame implements StudentView {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
@@ -36,10 +37,16 @@ public class StudentSwingView extends JFrame implements StudentView{
 	private JScrollPane scrollPane;
 	private JButton btnDeletedSelected;
 	private JLabel label;
-	
+
 	private JList<Student> listStudents;
 	private DefaultListModel<Student> listStudentsModel;
-	
+
+	private SchoolController schoolController;
+
+	public void setSchoolController(SchoolController schoolController) {
+		this.schoolController = schoolController;
+	}
+
 	public DefaultListModel<Student> getListStudentsModel() {
 		return listStudentsModel;
 	}
@@ -71,12 +78,12 @@ public class StudentSwingView extends JFrame implements StudentView{
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		setContentPane(contentPane);
 		GridBagLayout gbl_contentPane = new GridBagLayout();
-		gbl_contentPane.columnWidths = new int[]{0, 0, 0};
-		gbl_contentPane.rowHeights = new int[]{0, 0, 0, 0, 0, 0, 0};
-		gbl_contentPane.columnWeights = new double[]{0.0, 1.0, Double.MIN_VALUE};
-		gbl_contentPane.rowWeights = new double[]{0.0, 0.0, 0.0, 1.0, 0.0, 0.0, Double.MIN_VALUE};
+		gbl_contentPane.columnWidths = new int[] { 0, 0, 0 };
+		gbl_contentPane.rowHeights = new int[] { 0, 0, 0, 0, 0, 0, 0 };
+		gbl_contentPane.columnWeights = new double[] { 0.0, 1.0, Double.MIN_VALUE };
+		gbl_contentPane.rowWeights = new double[] { 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, Double.MIN_VALUE };
 		contentPane.setLayout(gbl_contentPane);
-		
+
 		JLabel lblId = new JLabel("id");
 		GridBagConstraints gbc_lblId = new GridBagConstraints();
 		gbc_lblId.insets = new Insets(0, 0, 5, 5);
@@ -84,7 +91,7 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_lblId.gridx = 0;
 		gbc_lblId.gridy = 0;
 		contentPane.add(lblId, gbc_lblId);
-		
+
 		txtId = new JTextField();
 		txtId.setName("idTextBox");
 		GridBagConstraints gbc_textField = new GridBagConstraints();
@@ -94,7 +101,7 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_textField.gridy = 0;
 		contentPane.add(txtId, gbc_textField);
 		txtId.setColumns(10);
-		
+
 		lblName = new JLabel("name");
 		GridBagConstraints gbc_lblName = new GridBagConstraints();
 		gbc_lblName.anchor = GridBagConstraints.EAST;
@@ -102,7 +109,7 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_lblName.gridx = 0;
 		gbc_lblName.gridy = 1;
 		contentPane.add(lblName, gbc_lblName);
-		
+
 		txtName = new JTextField();
 		txtName.setName("nameTextBox");
 		GridBagConstraints gbc_textField_1 = new GridBagConstraints();
@@ -112,21 +119,21 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_textField_1.gridy = 1;
 		contentPane.add(txtName, gbc_textField_1);
 		txtName.setColumns(10);
-		
+
 		btnAdd = new JButton("Add");
 		KeyAdapter btnAddEnabler = new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent e) {
-				btnAdd.setEnabled(
-					!txtId.getText().trim().isEmpty() &&
-					!txtName.getText().trim()	.isEmpty()
-				);
+				btnAdd.setEnabled(!txtId.getText().trim().isEmpty() && !txtName.getText().trim().isEmpty());
 			}
 		};
-		
+
+		btnAdd.addActionListener(
+				e -> schoolController.newStudent(new Student(txtId.getText(), txtName.getText())));
+
 		txtId.addKeyListener(btnAddEnabler);
 		txtName.addKeyListener(btnAddEnabler);
-		
+
 		btnAdd.setEnabled(false);
 		GridBagConstraints gbc_btnAdd = new GridBagConstraints();
 		gbc_btnAdd.insets = new Insets(0, 0, 5, 0);
@@ -134,7 +141,7 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_btnAdd.gridx = 0;
 		gbc_btnAdd.gridy = 2;
 		contentPane.add(btnAdd, gbc_btnAdd);
-		
+
 		scrollPane = new JScrollPane();
 		GridBagConstraints gbc_scrollPane = new GridBagConstraints();
 		gbc_scrollPane.insets = new Insets(0, 0, 5, 0);
@@ -143,10 +150,10 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_scrollPane.gridx = 0;
 		gbc_scrollPane.gridy = 3;
 		contentPane.add(scrollPane, gbc_scrollPane);
-		
+
 		listStudentsModel = new DefaultListModel<>();
 		listStudents = new JList<>(listStudentsModel);
-		
+
 		listStudents.addListSelectionListener(new ListSelectionListener() {
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
@@ -155,7 +162,7 @@ public class StudentSwingView extends JFrame implements StudentView{
 		});
 		listStudents.setName("studentList");
 		scrollPane.setViewportView(listStudents);
-		
+
 		btnDeletedSelected = new JButton("Delete Selected");
 		btnDeletedSelected.setEnabled(false);
 		btnDeletedSelected.setDefaultCapable(false);
@@ -166,6 +173,10 @@ public class StudentSwingView extends JFrame implements StudentView{
 		gbc_btnDeletedSelected.gridy = 4;
 		contentPane.add(btnDeletedSelected, gbc_btnDeletedSelected);
 		
+		btnDeletedSelected.addActionListener(
+				e -> schoolController.deleteStudent(listStudents.getSelectedValue()));
+
+
 		label = new JLabel(" ");
 		label.setName("errorMessageLabel");
 		GridBagConstraints gbc_label = new GridBagConstraints();
