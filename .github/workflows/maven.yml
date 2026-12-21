@@ -38,5 +38,6 @@ jobs:
         -Dsonar.organization=piergiorgiodanti-github
         -Dsonar.host.url=https://sonarcloud.io
         -Dsonar.projectKey=piergiorgiodanti_docker-mongo-example
+      working-directory: examples.com.it-docker-mongo-example
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
