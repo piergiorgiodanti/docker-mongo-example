@@ -127,43 +127,26 @@
 				</configuration>
 				<executions>
 					<execution>
+						<id>default-it</id>
 						<goals>
 							<goal>integration-test</goal>
 							<goal>verify</goal>
 						</goals>
 					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>io.fabric8</groupId>
-				<artifactId>docker-maven-plugin</artifactId>
-				<version>0.49.0</version>
-				<configuration>
-					<images>
-						<image>
-							<name>mongo:5</name>
-							<run>
-								<ports>
-									<port>mongo.mapped.port:27017</port>
-								</ports>
-							</run>
-						</image>
-					</images>
-				</configuration>
-				<executions>
 					<execution>
-						<id>docker-start</id>
-						<phase>pre-integration-test</phase>
+						<id>e2e-tests</id>
 						<goals>
-							<goal>start</goal>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
 						</goals>
-					</execution>
-					<execution>
-						<id>docker-stop</id>
-						<phase>post-integration-test</phase>
-						<goals>
-							<goal>stop</goal>
-						</goals>
+						<configuration>
+							<excludes>
+								<exclude>**/*IT.java</exclude>
+							</excludes>
+							<includes>
+								<include>**/*E2E.java</include>
+							</includes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
