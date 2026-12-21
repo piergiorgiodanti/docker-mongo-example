@@ -14,9 +14,6 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import static com.examples.school.repository.mongo.StudentMongoRepository.SCHOOL_DB_NAME;
-import static com.examples.school.repository.mongo.StudentMongoRepository.STUDENT_COLLECTION_NAME;
-
 import com.examples.school.model.Student;
 import com.mongodb.MongoClient;
 import com.mongodb.ServerAddress;
@@ -33,6 +30,10 @@ public class StudentMongoRepositoryTest {
 	private static MongoClient client;
 	private StudentMongoRepository studentRepository;
 	private MongoCollection<Document> studentCollection;
+	
+	public static final String SCHOOL_DB_NAME = "school";
+	public static final String STUDENT_COLLECTION_NAME = "student";
+
 
 	@BeforeClass
 	public static void setupServer() {
@@ -48,7 +49,7 @@ public class StudentMongoRepositoryTest {
 	@Before
 	public void setup() {
 		client = new MongoClient(new ServerAddress(serverAddress));
-		studentRepository = new StudentMongoRepository(client);
+		studentRepository = new StudentMongoRepository(client, SCHOOL_DB_NAME, STUDENT_COLLECTION_NAME);
 		MongoDatabase database = client.getDatabase(SCHOOL_DB_NAME);
 		// make sure we always start with a clean database
 		database.drop();

@@ -30,11 +30,14 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 	private FrameFixture window;
 	private SchoolController schoolController;
 	private StudentMongoRepository studentRepository;
+	
+	public static final String SCHOOL_DB_NAME = "school";
+	public static final String STUDENT_COLLECTION_NAME = "student";
 
 	@Override
 	protected void onSetUp() {
 		mongoClient = new MongoClient(new ServerAddress(mongo.getHost(), mongo.getFirstMappedPort()));
-		studentRepository = new StudentMongoRepository(mongoClient);
+		studentRepository = new StudentMongoRepository(mongoClient, SCHOOL_DB_NAME, STUDENT_COLLECTION_NAME);
 		// explicit empty the database through the repository
 		for (Student student : studentRepository.findAll()) {
 			studentRepository.delete(student.getId());
