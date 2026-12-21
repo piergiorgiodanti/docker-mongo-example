@@ -20,6 +20,9 @@ import com.examples.school.view.StudentView;
 import com.mongodb.MongoClient;
 
 public class SchoolControllerIT {
+	
+	public static final String SCHOOL_DB_NAME = "school";
+	public static final String STUDENT_COLLECTION_NAME = "student";
 
 	@Mock
 	private StudentView studentView;
@@ -37,7 +40,7 @@ public class SchoolControllerIT {
 	public void setup() {
 		closeable = MockitoAnnotations.openMocks(this);
 		studentRepository = new StudentMongoRepository(new MongoClient(
-								new ServerAddress("localhost", mongoPort)));
+								new ServerAddress("localhost", mongoPort)), SCHOOL_DB_NAME, STUDENT_COLLECTION_NAME);
 		for (Student student : studentRepository.findAll()) {
 			studentRepository.delete(student.getId());
 		}
