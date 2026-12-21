@@ -12,6 +12,8 @@ import java.awt.GridBagLayout;
 import javax.swing.JLabel;
 import java.awt.GridBagConstraints;
 import javax.swing.JTextField;
+import javax.swing.WindowConstants;
+
 import java.awt.Insets;
 import javax.swing.JButton;
 import javax.swing.JList;
@@ -21,8 +23,6 @@ import java.awt.event.KeyEvent;
 import java.util.List;
 
 import javax.swing.DefaultListModel;
-import javax.swing.event.ListSelectionListener;
-import javax.swing.event.ListSelectionEvent;
 
 public class StudentSwingView extends JFrame implements StudentView {
 
@@ -39,7 +39,7 @@ public class StudentSwingView extends JFrame implements StudentView {
 	private JList<Student> listStudents;
 	private DefaultListModel<Student> listStudentsModel;
 
-	private SchoolController schoolController;
+	private transient SchoolController schoolController;
 
 	public void setSchoolController(SchoolController schoolController) {
 		this.schoolController = schoolController;
@@ -54,7 +54,7 @@ public class StudentSwingView extends JFrame implements StudentView {
 	 */
 	public StudentSwingView() {
 		setTitle("Student View");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -136,12 +136,9 @@ public class StudentSwingView extends JFrame implements StudentView {
 		listStudentsModel = new DefaultListModel<>();
 		listStudents = new JList<>(listStudentsModel);
 
-		listStudents.addListSelectionListener(new ListSelectionListener() {
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				btnDeletedSelected.setEnabled(listStudents.getSelectedIndex() != -1);
-			}
-		});
+		listStudents.addListSelectionListener(
+			e -> btnDeletedSelected.setEnabled(listStudents.getSelectedIndex() != -1));
+				
 		listStudents.setName("studentList");
 		scrollPane.setViewportView(listStudents);
 

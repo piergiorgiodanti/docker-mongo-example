@@ -75,7 +75,7 @@ public class ModelViewControllerIT extends AssertJSwingJUnitTestCase {
 		window.list("studentList").selectItem(0);
 		window.button(JButtonMatcher.withText("Delete Selected")).click();
 		
-		assertThat(studentRepository.findById("1")).isEqualTo(null);
+		assertThat(studentRepository.findById("1")).isNull();
 	}
 
 }

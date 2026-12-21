@@ -1,7 +1,6 @@
 package com.examples.school.repository.mongo;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.*;
@@ -91,7 +90,7 @@ public class StudentMongoRepositoryTestcontainersIT {
 		return StreamSupport.
 			stream(studentCollection.find().spliterator(), false)
 				.map(d -> new Student(""+d.get("id"), ""+d.get("name")))
-				.collect(Collectors.toList());
+				.toList();
 	}
 	
 	

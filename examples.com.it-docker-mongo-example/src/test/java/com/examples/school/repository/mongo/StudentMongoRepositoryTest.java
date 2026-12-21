@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.net.InetSocketAddress;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.bson.Document;
@@ -115,7 +114,6 @@ public class StudentMongoRepositoryTest {
 	private List<Student> readAllStudentsFromDatabase() {
 		return StreamSupport.
 			stream(studentCollection.find().spliterator(), false)
-				.map(d -> new Student(""+d.get("id"), ""+d.get("name")))
-				.collect(Collectors.toList());
+				.map(d -> new Student(""+d.get("id"), ""+d.get("name"))).toList();
 	}
 }

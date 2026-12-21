@@ -18,6 +18,48 @@
 		<logback-classic-version>1.2.13</logback-classic-version>
 		<testcontainers.version>1.21.4</testcontainers.version>
 		<picocli-version>4.7.7</picocli-version>
+		<log4j-core-version>2.24.3</log4j-core-version>
+
+		<sonar.host.url>http://localhost:9000</sonar.host.url>
+
+		<!-- For each rule to ignore, add another eXX and two corresponding
+ 		properties with eXX in the name as below -->
+		<sonar.issue.ignore.multicriteria>e11</sonar.issue.ignore.multicriteria>
+		<!-- Disable rule for "Local variable and method parameter names should
+ 		comply with a naming convention" (just an example) -->
+		<sonar.issue.ignore.multicriteria.e11.ruleKey>
+			java:S117
+		</sonar.issue.ignore.multicriteria.e11.ruleKey>
+		<sonar.issue.ignore.multicriteria.e11.resourceKey>
+			**/StudentSwingView.java
+		</sonar.issue.ignore.multicriteria.e11.resourceKey>
+
+		<sonar.issue.ignore.multicriteria>e11,e12</sonar.issue.ignore.multicriteria>
+
+		<!-- Disable rule for "Tests should include assertions":
+ 		SonarQube is not aware of AssertJ Swing -->
+		<sonar.issue.ignore.multicriteria.e12.ruleKey>
+			java:S2699
+		</sonar.issue.ignore.multicriteria.e12.ruleKey>
+		<sonar.issue.ignore.multicriteria.e12.resourceKey>
+			**/StudentSwingViewTest.java
+		</sonar.issue.ignore.multicriteria.e12.resourceKey>
+
+		<sonar.tests>
+			${project.basedir}/src/test/java,
+			${project.basedir}/src/it/java,
+			${project.basedir}/src/e2e/java
+		</sonar.tests>
+
+		<sonar.junit.reportPaths>
+			${project.build.directory}/surefire-reports,
+			${project.build.directory}/failsafe-reports
+		</sonar.junit.reportPaths>
+
+		<sonar.coverage.exclusions>
+			**/model/*.*,
+			**/SchoolSwingApp.*
+		</sonar.coverage.exclusions>
 
 	</properties>
 
@@ -77,13 +119,24 @@
 			<version>${picocli-version}</version>
 		</dependency>
 
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-api</artifactId>
+			<version>${log4j-core-version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-core</artifactId>
+			<version>${log4j-core-version}</version>
+		</dependency>
+
 	</dependencies>
 
 	<build>
 		<pluginManagement>
 			<plugins>
 				<!--  Make sure that surefire can run JUnit 5 tests
-          by specifying a known version -->
+          			by specifying a known version -->
 				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>3.6.1</version>
@@ -92,6 +145,12 @@
 				<plugin>
 					<artifactId>maven-surefire-report-plugin</artifactId>
 					<version>3.6.1</version>
+				</plugin>
+
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>5.5.0.6356</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>
@@ -173,44 +232,43 @@
 					</execution>
 				</executions>
 			</plugin>
-			
+
 			<plugin>
-        <groupId>io.fabric8</groupId>
-        <artifactId>docker-maven-plugin</artifactId>
-        <version>0.49.0</version>
-        <configuration>
-          <images>
-            <image>
-              <name>mongo:5</name>
-              <run>
-                <ports>
-                  <port>mongo.mapped.port:27017</port>
-                </ports>
-              </run>
-            </image>
-          </images>
-        </configuration>
-        <executions>
-          <execution>
-            <id>docker-start</id>
-            <phase>pre-integration-test</phase>
-            <goals>
-              <goal>start</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>docker-stop</id>
-            <phase>post-integration-test</phase>
-            <goals>
-              <goal>stop</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
+				<groupId>io.fabric8</groupId>
+				<artifactId>docker-maven-plugin</artifactId>
+				<version>0.49.0</version>
+				<configuration>
+					<images>
+						<image>
+							<name>mongo:5</name>
+							<run>
+								<ports>
+									<port>mongo.mapped.port:27017</port>
+								</ports>
+							</run>
+						</image>
+					</images>
+				</configuration>
+				<executions>
+					<execution>
+						<id>docker-start</id>
+						<phase>pre-integration-test</phase>
+						<goals>
+							<goal>start</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>docker-stop</id>
+						<phase>post-integration-test</phase>
+						<goals>
+							<goal>stop</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 
 		</plugins>
 	</build>
-
 
 	<profiles>
 		<profile>
@@ -231,6 +289,34 @@
 				</plugins>
 			</build>
 		</profile>
+
+		<profile>
+			<id>jacoco</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.16</version>
+						<configuration>
+							<excludes>
+								<exclude>**/model/*.*</exclude>
+								<exclude>**/SchoolSwingApp.*</exclude>
+							</excludes>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>prepare-agent</goal>
+									<goal>report</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
 	</profiles>
 
 </project>
