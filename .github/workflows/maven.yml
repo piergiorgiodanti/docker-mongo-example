@@ -35,7 +35,7 @@ jobs:
     - name: Build with Maven and SonarCloud
       run: >
         xvfb-run mvn verify -Pjacoco $SONARGOAL
-        -Dsonar.organization=piergiorgiodanti-github
+        -Dsonar.organization=piergiorgiodanti
         -Dsonar.host.url=https://sonarcloud.io
         -Dsonar.projectKey=piergiorgiodanti_docker-mongo-example
       working-directory: examples.com.it-docker-mongo-example
